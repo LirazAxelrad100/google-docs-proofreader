@@ -1,3 +1,4 @@
+<img width="1118" height="695" alt="Screenshot 2026-08-04 at 15 01 47" src="https://github.com/user-attachments/assets/003eee8f-82d8-4610-8b48-931c524517f7" />
 # Google Docs Proofreader
 
 A Google Docs add-on that checks **spelling, punctuation, and grammar** in
