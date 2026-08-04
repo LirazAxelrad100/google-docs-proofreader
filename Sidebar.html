@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+  <head>
+    <base target="_top" />
+    <style>
+      body { font-family: system-ui; padding: 12px; font-size: 13px; }
+      button { cursor: pointer; }
+      .issue { border: 1px solid #ddd; border-radius: 6px; padding: 8px; margin: 8px 0; }
+      .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #eee; }
+      .fix { color: #0a7d28; }
+      .apply { margin-top: 6px; }
+      .muted { color: #888; }
+      #applyAll { margin: 8px 0; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <h3>Spell & Punctuation Checker</h3>
+    <button id="check">Re-check document</button>
+    <button id="clear">Clear highlights</button>
+    <div id="out" style="margin-top: 12px;"></div>
+
+    <script>
+      const out = document.getElementById('out');
+      let currentIssues = [];
+
+      function runCheck() {
+        out.textContent = 'Checking…';
+        google.script.run
+          .withSuccessHandler(render)
+          .withFailureHandler((err) => { out.textContent = 'Error: ' + err.message; })
+          .checkDocument();
+      }
+
+      document.getElementById('check').addEventListener('click', runCheck);
+
+      document.getElementById('clear').addEventListener('click', () => {
+        google.script.run.clearHighlights();
+        out.innerHTML = '<p class="muted">Highlights cleared.</p>';
+      });
+
+      function render(data) {
+        if (data.error) { out.textContent = data.error; return; }
+        currentIssues = data.issues || [];
+        if (currentIssues.length === 0) { out.innerHTML = '<p>No issues found. ✓</p>'; return; }
+
+        out.innerHTML = '<p><strong>' + currentIssues.length + ' issue(s)</strong> — highlighted in the document:</p>';
+
+        const allBtn = document.createElement('button');
+        allBtn.id = 'applyAll';
+        allBtn.textContent = 'Apply all fixes';
+        allBtn.addEventListener('click', () => {
+          allBtn.disabled = true;
+          allBtn.textContent = 'Applying all…';
+          google.script.run
+            .withSuccessHandler((res) => { allBtn.textContent = 'Applied ' + res.applied + ' of ' + res.total + ' ✓'; })
+            .withFailureHandler((err) => { allBtn.disabled = false; allBtn.textContent = 'Retry all'; })
+            .applyAllFixes(currentIssues);
+        });
+        out.appendChild(allBtn);
+
+        currentIssues.forEach((it) => {
+          const div = document.createElement('div');
+          div.className = 'issue';
+          div.innerHTML =
+            '<span class="tag">' + esc(it.type) + '</span><br>' +
+            '“' + esc(it.original) + '” → <span class="fix">“' + esc(it.suggestion) + '”</span><br>' +
+            '<span class="muted">' + esc(it.reason) + '</span>';
+          const btn = document.createElement('button');
+          btn.className = 'apply';
+          btn.textContent = 'Apply this fix';
+          btn.addEventListener('click', () => {
+            btn.disabled = true;
+            btn.textContent = 'Applying…';
+            google.script.run
+              .withSuccessHandler((res) => { btn.textContent = res.ok ? 'Applied ✓' : (res.message || 'Not found'); })
+              .withFailureHandler((err) => { btn.disabled = false; btn.textContent = 'Retry'; })
+              .applyFix(it.original, it.suggestion);
+          });
+          div.appendChild(btn);
+          out.appendChild(div);
+        });
+      }
+
+      function esc(s) {
+        return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+
+      // Auto-run as soon as the sidebar opens → errors highlighted without a click.
+      runCheck();
+    </script>
+  </body>
+</html>
