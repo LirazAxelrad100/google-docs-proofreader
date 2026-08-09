@@ -17,14 +17,19 @@ inside Google Docs.
 - Reads the document text directly via Apps Script (no copy-paste)
 - Sends it to Claude (`claude-sonnet-5`) with a structured-JSON prompt
 - Applies fixes in place while preserving the original formatting
+- Runs as a **standalone Workspace Add-on** — install once, use in every Google Doc
+  (no per-document setup)
 
 ## Setup
-1. Open a Google Doc → Extensions → Apps Script.
-2. Add the files from this repo (`Code.gs`, `Sidebar.html`).
+1. Go to [script.google.com](https://script.google.com) → **New project**.
+2. Add the files from this repo: `Code.gs`, `Sidebar.html`, `appsscript.json`
+   (in the editor, use the gear icon → "Show appsscript.json" to edit the manifest file).
 3. In Project Settings → Script Properties, add `ANTHROPIC_API_KEY` with your
    own [Anthropic API key](https://console.anthropic.com) (stored in Google,
    never in this repo).
-4. Reload the Doc → the "Spell Checker" menu appears → Open.
+4. Deploy → **Test deployments** → install the add-on for your account.
+5. Open any Google Doc → the add-on icon appears in the right-hand rail → click
+   it, then "Open Spell Checker".
 
 ## Tech
 - Google Apps Script (Docs add-on)

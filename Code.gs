@@ -1,8 +1,14 @@
-function onOpen() {
-  DocumentApp.getUi()
-    .createMenu('Spell Checker')
-    .addItem('Open', 'showSidebar')
-    .addToUi();
+// Workspace Add-on homepage card — shown in the right-hand add-on rail
+// in EVERY Google Doc once this add-on is installed to the account.
+function onHomepage(e) {
+  const button = CardService.newTextButton()
+    .setText('Open Spell Checker')
+    .setOnClickAction(CardService.newAction().setFunctionName('showSidebar'));
+  const section = CardService.newCardSection().addWidget(button);
+  return CardService.newCardBuilder()
+    .setHeader(CardService.newCardHeader().setTitle('Spell & Punctuation Checker'))
+    .addSection(section)
+    .build();
 }
 
 function showSidebar() {
@@ -53,6 +59,7 @@ function checkDocument() {
   const payload = {
     model: 'claude-sonnet-5',
     max_tokens: 8192,
+    thinking: { type: 'disabled' },
     system: system,
     messages: [{ role: 'user', content: text }],
     output_config: { format: { type: 'json_schema', schema: schema } }
@@ -71,7 +78,10 @@ function checkDocument() {
   }
 
   const json = JSON.parse(response.getContentText());
-  const block = json.content.find(function (b) { return b.type === 'text'; });
+  const block = (json.content || []).find(function (b) { return b.type === 'text'; });
+  if (!block) {
+    return { error: 'No text in response. stop_reason=' + json.stop_reason + ' content=' + JSON.stringify(json.content) };
+  }
   const data = JSON.parse(block.text);
 
   highlightIssues(data.issues || []);   // visual only — never changes the text
