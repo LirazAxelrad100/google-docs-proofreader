@@ -1,4 +1,5 @@
-<img width="1118" height="695" alt="Screenshot 2026-08-04 at 15 01 47" src="https://github.com/user-attachments/assets/003eee8f-82d8-4610-8b48-931c524517f7" />
+<img width="340" height="452" alt="Screenshot 2026-08-13 at 15 36 54" src="https://github.com/user-attachments/assets/08374a26-a034-4d45-85c9-0e85b2caeddb" />
+
 
 # Google Docs Proofreader
 
