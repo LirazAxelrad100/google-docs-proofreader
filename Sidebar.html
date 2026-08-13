@@ -5,6 +5,8 @@
     <style>
       body { font-family: system-ui; padding: 12px; font-size: 13px; }
       button { cursor: pointer; }
+      .group { margin-top: 16px; }
+      .groupHeading { margin: 0 0 6px; font-size: 13px; cursor: pointer; user-select: none; }
       .issue { border: 1px solid #ddd; border-radius: 6px; padding: 8px; margin: 8px 0; }
       .tag { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #eee; }
       .fix { color: #0a7d28; }
@@ -58,9 +60,53 @@
         });
         out.appendChild(allBtn);
 
-        currentIssues.forEach((it) => {
-          const div = document.createElement('div');
-          div.className = 'issue';
+        const GROUPS = [
+          { type: 'spelling', label: 'Spelling' },
+          { type: 'punctuation', label: 'Punctuation' },
+          { type: 'grammar', label: 'Grammar' },
+          { type: 'repetition', label: 'Repetition' },
+          { type: 'redundant', label: 'Redundancy' }
+        ];
+
+        GROUPS.forEach((group) => {
+          const items = currentIssues.filter((it) => it.type === group.type);
+          if (items.length === 0) return;
+
+          const section = document.createElement('div');
+          section.className = 'group';
+
+          const heading = document.createElement('h4');
+          heading.className = 'groupHeading';
+          const label = group.label + ' (' + items.length + ')';
+
+          const body = document.createElement('div');
+          body.style.display = 'none';
+          items.forEach((it) => body.appendChild(renderIssue(it)));
+
+          let expanded = false;
+          heading.textContent = '▸ ' + label;
+          heading.addEventListener('click', () => {
+            expanded = !expanded;
+            body.style.display = expanded ? 'block' : 'none';
+            heading.textContent = (expanded ? '▾ ' : '▸ ') + label;
+          });
+
+          section.appendChild(heading);
+          section.appendChild(body);
+          out.appendChild(section);
+        });
+      }
+
+      function renderIssue(it) {
+        const div = document.createElement('div');
+        div.className = 'issue';
+        div.setAttribute('dir', 'auto');
+        if (it.type === 'redundant') {
+          div.innerHTML =
+            '<span class="tag">redundant</span><br>' +
+            '“' + esc(it.original) + '”<br>' +
+            '<span class="muted">' + esc(it.reason) + '</span>';
+        } else {
           div.innerHTML =
             '<span class="tag">' + esc(it.type) + '</span><br>' +
             '“' + esc(it.original) + '” → <span class="fix">“' + esc(it.suggestion) + '”</span><br>' +
@@ -74,11 +120,11 @@
             google.script.run
               .withSuccessHandler((res) => { btn.textContent = res.ok ? 'Applied ✓' : (res.message || 'Not found'); })
               .withFailureHandler((err) => { btn.disabled = false; btn.textContent = 'Retry'; })
-              .applyFix(it.original, it.suggestion);
+              .applyFix(it);
           });
           div.appendChild(btn);
-          out.appendChild(div);
-        });
+        }
+        return div;
       }
 
       function esc(s) {
